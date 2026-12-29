@@ -1,0 +1,91 @@
+{% extends 'layouts/base_public.html' %}
+{% from 'components/macros.html' import render_pagination %}
+{% block title %}Agricultural Resources — {{ app_name }}{% endblock %}
+{% block content %}
+<section class="km-page-hero">
+  <div class="container">
+    <span class="km-eyebrow">{{ t('res_hero_eyebrow') }}</span>
+    <h1 class="km-section-title mb-2">{{ t('res_title') }}</h1>
+    <p class="km-muted mb-0" style="max-width:650px;">{{ t('res_hero_sub') }}</p>
+  </div>
+</section>
+
+<section class="km-section">
+  <div class="container">
+    <form method="GET" class="row g-2 mb-4 align-items-end">
+      <div class="col-md-5"><label class="km-label">{{ t('res_search_lbl') }}</label><input type="text" name="q" value="{{ search_query }}" class="form-control" placeholder="{{ t('res_search_ph') }}"></div>
+      <div class="col-md-4">
+        <label class="km-label">{{ t('common_category') }}</label>
+        <select name="category" class="form-select">
+          <option value="">{{ t('common_all_categories') }}</option>
+          {% for cat in categories %}<option value="{{ cat }}" {{ 'selected' if active_category == cat }}>{{ cat }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3 d-flex gap-2">
+        <button type="submit" class="btn-km-primary flex-grow-1">{{ t('common_filter') }}</button>
+        <a href="{{ url_for('main.resources') }}" class="btn-km-secondary">{{ t('common_reset') }}</a>
+      </div>
+    </form>
+
+    {% if resources %}
+      <div class="row g-4">
+        {% for r in resources %}
+        <div class="col-md-4">
+          <article class="km-article">
+            <div class="km-article-img-wrap"><img src="{{ r.image_url or url_for('static', filename='images/soil-care.jpg') }}" alt="{{ r.title }}"></div>
+            <div class="km-article-body">
+              <div class="d-flex justify-content-between align-items-center"><span class="km-tag km-tag-neutral">{{ r.category }}</span><span class="small km-muted">{{ r.language|upper }}</span></div>
+              <h2 class="km-article-title"><a href="{{ url_for('main.resource_detail', slug=r.slug) }}" style="color:inherit;">{{ r.title }}</a></h2>
+              <p class="small km-muted mb-3 flex-grow-1">{{ r.summary }}</p>
+              <a href="{{ url_for('main.resource_detail', slug=r.slug) }}" class="small fw-semibold km-link-arrow">{{ t('common_read_guide') }} <i class="bi bi-arrow-right"></i></a>
+            </div>
+          </article>
+        </div>
+        {% endfor %}
+      </div>
+      {{ render_pagination(pagination, 'main.resources', {'category': active_category, 'q': search_query}) }}
+    {% else %}
+      <div class="km-panel text-center py-5 km-muted">{{ t('res_empty') }}</div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- Seasonal Indian Crop Calendar Reference -->
+<section class="km-section km-section-alt km-reveal">
+  <div class="container">
+    <div class="mb-4">
+      <h2 class="km-section-title mb-2">{{ t('res_season_title') }}</h2>
+      <p class="km-muted mb-0">{{ t('res_season_sub') }}</p>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="km-panel km-public-surface h-100">
+          <span class="km-tag km-tag-success mb-2">Kharif (Monsoon)</span>
+          <h3 class="fs-5 mb-2">June – October</h3>
+          <p class="small km-muted mb-3">Relies primarily on Southwest monsoon rains. Ideal for paddy, maize, cotton, soybean, groundnut, and bajra.</p>
+          <div class="km-season-bar"><div class="km-season-fill" style="width:72%;"></div></div>
+          <div class="small km-muted mt-2">Focus: drainage, fungal scouting, split nitrogen.</div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="km-panel km-public-surface h-100">
+          <span class="km-tag km-tag-info mb-2">Rabi (Winter)</span>
+          <h3 class="fs-5 mb-2">November – April</h3>
+          <p class="small km-muted mb-3">Cool dry growing season using stored soil moisture and controlled irrigation. Wheat, potato, mustard, gram, and pea.</p>
+          <div class="km-season-bar"><div class="km-season-fill" style="width:84%;background:#255a6e;"></div></div>
+          <div class="small km-muted mt-2">Focus: CRI irrigation, frost watch, grading before sale.</div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="km-panel km-public-surface h-100">
+          <span class="km-tag km-tag-warning mb-2">Zaid (Summer)</span>
+          <h3 class="fs-5 mb-2">March – June</h3>
+          <p class="small km-muted mb-3">Short warm-season window between Rabi and Kharif. Cucumber, watermelon, moong, sesame, and fodder crops.</p>
+          <div class="km-season-bar"><div class="km-season-fill" style="width:55%;background:#b86b35;"></div></div>
+          <div class="small km-muted mt-2">Focus: early-morning drip, mulching, heat stress.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

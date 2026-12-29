@@ -1,0 +1,143 @@
+{% extends 'layouts/base_farmer.html' %}
+{% block title %}{{ t('soil_title') }} — {{ app_name }}{% endblock %}
+{% block breadcrumb %}{{ t('sidebar_group_intel') }} / {{ t('sidebar_soil') }}{% endblock %}
+{% block content %}
+<div class="km-page-head">
+  <div>
+    <h1>{{ t('soil_title') }}</h1>
+    <p>{{ t('soil_sub') }}</p>
+  </div>
+  <span class="km-tag {{ 'km-tag-success' if ready else 'km-tag-warning' }}">
+    {{ t('dis_ready') if ready else 'Temporarily Unavailable' }}
+  </span>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="km-panel">
+      <div class="km-panel-header"><h2 class="km-panel-title">{{ t('soil_upload_title') }}</h2></div>
+      <form method="POST" action="{{ url_for('soil.analyze') }}" enctype="multipart/form-data" onsubmit="const b=this.querySelector('button[type=submit]');b.disabled=true;b.innerHTML='<span class=\'spinner-border spinner-border-sm me-2\'></span>Analyzing soil...';">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="mb-3">
+          <label class="km-label" for="soilImageInput">{{ t('soil_photo_lbl') }}</label>
+          <input type="file" id="soilImageInput" name="soil_image" accept=".png,.jpg,.jpeg,.webp" class="form-control" required>
+          <img id="soilImagePreview" alt="Soil preview" class="d-none w-100 rounded mt-2" style="max-height:220px;object-fit:cover;border:1px solid var(--km-border);">
+        </div>
+        <div class="mb-3">
+          <label class="km-label">{{ t('soil_plot_lbl') }}</label>
+          <input type="text" name="plot_name" class="form-control" placeholder="e.g. East Field / North Plot">
+        </div>
+        <div class="mb-3">
+          <label class="km-label">{{ t('soil_notes_lbl') }}</label>
+          <textarea name="notes" rows="2" class="form-control" placeholder="e.g. Collected 15 cm deep, feels slightly sticky"></textarea>
+        </div>
+        <button type="submit" class="btn-km-primary w-100"><i class="bi bi-layers"></i> {{ t('soil_btn') }}</button>
+      </form>
+      <div class="small km-muted mt-3" style="font-size:12px;">
+        <i class="bi bi-info-circle me-1"></i> {{ t('soil_disclaimer') }}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="km-panel">
+      <div class="km-panel-header"><h2 class="km-panel-title">{{ t('soil_history_title') }}</h2></div>
+      {% for s, data in scans %}
+      <div class="py-3 border-bottom" style="border-color:var(--km-border)!important;">
+        <div class="d-flex gap-3 align-items-start">
+          <img src="{{ url_for('disease.serve_upload', filename=s.image_filename) }}" alt="Soil photo" class="km-scan-thumb">
+          <div class="flex-grow-1">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+              <div>
+                {% if s.status == 'completed' and data %}
+                  <strong class="fs-6" style="color:var(--km-ink);">{{ data.soil_type }}</strong>
+                  {% if data.moisture_level %}<span class="km-tag km-tag-info ms-1">{{ data.moisture_level }}</span>{% endif %}
+                {% else %}
+                  <span class="km-tag km-tag-neutral">Saved</span>
+                {% endif %}
+              </div>
+              <form method="POST" action="{{ url_for('soil.delete_scan', scan_id=s.id) }}" data-confirm="Delete this soil inspection?">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn-km-danger btn-km-sm"><i class="bi bi-trash"></i></button>
+              </form>
+            </div>
+
+            {% if s.status == 'completed' and data %}
+              <div class="row g-2 mt-2">
+                <div class="col-6 col-sm-4">
+                  <div class="p-2 rounded" style="background:var(--km-surface-subtle);border:1px solid var(--km-border);">
+                    <div class="km-muted" style="font-size:11px;">{{ t('soil_est_ph') }}</div>
+                    <div class="fw-semibold small km-mono" style="color:var(--km-forest);">{{ data.estimated_ph }}</div>
+                  </div>
+                </div>
+                <div class="col-6 col-sm-4">
+                  <div class="p-2 rounded" style="background:var(--km-surface-subtle);border:1px solid var(--km-border);">
+                    <div class="km-muted" style="font-size:11px;">{{ t('soil_organic') }}</div>
+                    <div class="fw-semibold small" style="color:var(--km-ink);">{{ data.organic_matter }}</div>
+                  </div>
+                </div>
+                <div class="col-12 col-sm-4">
+                  <div class="p-2 rounded" style="background:var(--km-surface-subtle);border:1px solid var(--km-border);">
+                    <div class="km-muted" style="font-size:11px;">{{ t('soil_texture') }}</div>
+                    <div class="fw-semibold small" style="color:var(--km-ink);">{{ data.texture }}</div>
+                  </div>
+                </div>
+              </div>
+
+              {% if data.nutrient_cues %}
+                <p class="small mt-2 mb-1"><strong>{{ t('soil_nutrients') }}:</strong> {{ data.nutrient_cues }}</p>
+              {% endif %}
+
+              {% if data.suitable_crops %}
+                <div class="d-flex flex-wrap align-items-center gap-1 mt-2">
+                  <strong class="small me-1">{{ t('soil_crops') }}:</strong>
+                  {% for c in data.suitable_crops %}
+                    <span class="km-tag km-tag-success">{{ c }}</span>
+                  {% endfor %}
+                </div>
+              {% endif %}
+
+              {% if data.amendments %}
+                <div class="mt-2 p-2 rounded" style="background:var(--km-surface-subtle);border:1px solid var(--km-border);">
+                  <div class="small fw-semibold mb-1" style="color:var(--km-forest);"><i class="bi bi-flower2 me-1"></i> {{ t('soil_amendments') }}</div>
+                  {% for a in data.amendments %}
+                    <div class="small py-1 {{ 'border-bottom' if not loop.last }}" style="border-color:var(--km-border)!important;">
+                      <strong style="color:var(--km-ink);">{{ a.name }}</strong> &mdash; {{ a.purpose }} <span class="km-mono km-muted">({{ a.dosage }})</span>
+                    </div>
+                  {% endfor %}
+                </div>
+              {% endif %}
+
+              {% if data.summary %}
+                <p class="small km-muted mt-2 mb-0">{{ data.summary }}</p>
+              {% endif %}
+            {% endif %}
+
+            {% if data and data.color_stats %}
+              <div class="small km-muted mt-2">Tone: {{ data.color_stats.soil_tone }} &middot; {{ s.created_at.strftime('%d %b %Y, %I:%M %p') }}</div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% else %}
+      <div class="py-5 text-center km-muted small">{{ t('soil_empty') }}</div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  const si = document.getElementById("soilImageInput");
+  const sp = document.getElementById("soilImagePreview");
+  if (si && sp) {
+    si.addEventListener("change", () => {
+      const f = si.files && si.files[0];
+      if (!f) { sp.classList.add("d-none"); return; }
+      const r = new FileReader();
+      r.onload = (e) => { sp.src = e.target.result; sp.classList.remove("d-none"); };
+      r.readAsDataURL(f);
+    });
+  }
+</script>
+{% endblock %}

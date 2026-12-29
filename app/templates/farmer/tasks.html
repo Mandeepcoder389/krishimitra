@@ -1,0 +1,75 @@
+{% extends 'layouts/base_farmer.html' %}
+{% from 'components/macros.html' import render_field %}
+{% block title %}Tasks — {{ app_name }}{% endblock %}
+{% block breadcrumb %}Farm Workspace / Tasks{% endblock %}
+{% block content %}
+<div class="km-page-head">
+  <div><h1>{{ t('sidebar_tasks') }}</h1><p>Keep daily irrigation, scouting, fertilizer, and market prep organized.</p></div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('farmer.download_csv', dataset='tasks') }}" class="btn-km-secondary btn-km-sm"><i class="bi bi-filetype-csv"></i> CSV</a>
+  </div>
+</div>
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="km-panel">
+      <div class="km-panel-header"><h2 class="km-panel-title">Create Task</h2></div>
+      <form method="POST">
+        {{ form.hidden_tag() }}
+        {{ render_field(form.title, 'e.g. Flush drip mainline filter') }}
+        <div class="row g-2">
+          <div class="col-6">{{ render_field(form.category) }}</div>
+          <div class="col-6">{{ render_field(form.priority) }}</div>
+        </div>
+        <div class="row g-2">
+          <div class="col-6">{{ render_field(form.due_date, type='date') }}</div>
+          <div class="col-6">{{ render_field(form.status) }}</div>
+        </div>
+        {{ render_field(form.farm_id) }}
+        {{ render_field(form.crop_id) }}
+        {{ render_field(form.description, 'Details...', rows=2) }}
+        <button type="submit" class="btn-km-primary w-100">Add Task</button>
+      </form>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="d-flex gap-2 mb-3">
+      <a href="{{ url_for('farmer.tasks') }}" class="btn-km-secondary btn-km-sm">All</a>
+      <a href="{{ url_for('farmer.tasks', status='pending') }}" class="btn-km-secondary btn-km-sm">Pending</a>
+      <a href="{{ url_for('farmer.tasks', status='completed') }}" class="btn-km-secondary btn-km-sm">Completed</a>
+    </div>
+    <div class="km-table-wrap">
+      <table class="km-table">
+        <thead><tr><th>Done</th><th>Task</th><th>Priority</th><th>Due</th><th></th></tr></thead>
+        <tbody>
+          {% for tk in tasks %}
+          <tr>
+            <td style="width:44px;">
+              <form method="POST" action="{{ url_for('farmer.toggle_task', task_id=tk.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-sm p-0 border-0 bg-transparent" title="Toggle status">
+                  <i class="bi {{ 'bi-check-circle-fill text-success' if tk.status == 'completed' else 'bi-circle text-muted' }} fs-5"></i>
+                </button>
+              </form>
+            </td>
+            <td class="{{ 'text-decoration-line-through km-muted' if tk.status == 'completed' }}">
+              <div class="fw-semibold" style="color:var(--km-ink);">{{ tk.title }}</div>
+              <div class="small km-muted">{{ tk.category|replace('_',' ')|title }}{% if tk.farm %} &middot; {{ tk.farm.name }}{% endif %}</div>
+            </td>
+            <td><span class="km-tag {{ 'km-tag-danger' if tk.priority == 'high' else ('km-tag-warning' if tk.priority == 'medium' else 'km-tag-neutral') }}">{{ tk.priority|title }}</span></td>
+            <td class="km-mono small">{{ tk.due_date.strftime('%d %b %Y') if tk.due_date else '—' }}</td>
+            <td class="text-end">
+              <form method="POST" action="{{ url_for('farmer.delete_task', task_id=tk.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn-km-danger btn-km-sm"><i class="bi bi-trash"></i></button>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5" class="text-center py-4 km-muted">No tasks found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

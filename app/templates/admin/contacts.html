@@ -1,0 +1,40 @@
+{% extends 'layouts/base_admin.html' %}
+{% block title %}Contact Inquiries — {{ app_name }}{% endblock %}
+{% block content %}
+<div class="km-page-head">
+  <div><h1>Contact Inquiries</h1><p>Review messages submitted via the public contact form.</p></div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('admin.contacts') }}" class="btn-km-secondary btn-km-sm">All</a>
+    <a href="{{ url_for('admin.contacts', status='new') }}" class="btn-km-secondary btn-km-sm">New</a>
+    <a href="{{ url_for('admin.contacts', status='resolved') }}" class="btn-km-secondary btn-km-sm">Resolved</a>
+  </div>
+</div>
+<div class="d-flex flex-column gap-3">
+  {% for c in contacts %}
+  <div class="km-panel">
+    <div class="d-flex flex-wrap justify-content-between gap-2 mb-2">
+      <div>
+        <strong style="color:var(--km-ink);">{{ c.subject }}</strong>
+        <div class="small km-muted">{{ c.name }} &middot; {{ c.email }}{% if c.phone %} &middot; {{ c.phone }}{% endif %} &middot; {{ c.created_at.strftime('%d %b %Y, %I:%M %p') }}</div>
+      </div>
+      <span class="km-tag {{ 'km-tag-warning' if c.status == 'new' else ('km-tag-success' if c.status == 'resolved' else 'km-tag-info') }}">{{ c.status|replace('_',' ')|title }}</span>
+    </div>
+    <p class="small mb-3">{{ c.message }}</p>
+    <form method="POST" action="{{ url_for('admin.update_contact', cid=c.id) }}" class="row g-2 align-items-center">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="col-md-3">
+        <select name="status" class="form-select form-select-sm">
+          <option value="new" {{ 'selected' if c.status == 'new' }}>New</option>
+          <option value="in_review" {{ 'selected' if c.status == 'in_review' }}>In Review</option>
+          <option value="resolved" {{ 'selected' if c.status == 'resolved' }}>Resolved</option>
+        </select>
+      </div>
+      <div class="col-md-7"><input type="text" name="admin_notes" value="{{ c.admin_notes or '' }}" class="form-control form-control-sm" placeholder="Internal follow-up note"></div>
+      <div class="col-md-2"><button type="submit" class="btn-km-primary btn-km-sm w-100">Update</button></div>
+    </form>
+  </div>
+  {% else %}
+  <div class="km-panel text-center py-5 km-muted">No contact inquiries found.</div>
+  {% endfor %}
+</div>
+{% endblock %}

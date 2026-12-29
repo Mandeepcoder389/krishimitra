@@ -1,0 +1,10 @@
+{% extends 'layouts/base_public.html' %}
+{% block title %}500 Server Error — {{ app_name }}{% endblock %}
+{% block content %}
+<div class="container py-5 my-4 text-center" style="max-width:540px;">
+  <div class="km-eyebrow">Error 500</div>
+  <h1 class="km-serif mb-3">Something unexpected happened on our side.</h1>
+  <p class="km-muted mb-4">Your existing database records are safe. Please try again in a moment or contact support if the problem persists.</p>
+  <a href="{{ url_for('main.index') }}" class="btn-km-primary">Return Home</a>
+</div>
+{% endblock %}

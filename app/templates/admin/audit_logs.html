@@ -1,0 +1,26 @@
+{% extends 'layouts/base_admin.html' %}
+{% from 'components/macros.html' import render_pagination %}
+{% block title %}Audit Logs — {{ app_name }}{% endblock %}
+{% block content %}
+<div class="km-page-head"><div><h1>Security &amp; Audit Logs</h1><p>Immutable trail of authentication, role updates, and administrative actions.</p></div></div>
+<div class="km-table-wrap">
+  <table class="km-table">
+    <thead><tr><th>Timestamp</th><th>Action</th><th>Actor</th><th>Target</th><th>Details</th><th>IP</th></tr></thead>
+    <tbody>
+      {% for log in logs %}
+      <tr>
+        <td class="small km-mono">{{ log.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+        <td class="small km-mono fw-semibold">{{ log.action }}</td>
+        <td class="small">{{ log.user.email if log.user else 'Anonymous' }}</td>
+        <td class="small">{{ log.target_type or '' }} {{ '#' + log.target_id if log.target_id else '' }}</td>
+        <td class="small">{{ log.details or '—' }}</td>
+        <td class="small km-mono">{{ log.ip_address or '—' }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6" class="text-center py-4 km-muted">No audit logs recorded yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{{ render_pagination(pagination, 'admin.audit_logs') }}
+{% endblock %}

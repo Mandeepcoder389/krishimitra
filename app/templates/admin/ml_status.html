@@ -1,0 +1,40 @@
+{% extends 'layouts/base_admin.html' %}
+{% block title %}AI &amp; API Diagnostics — {{ app_name }}{% endblock %}
+{% block content %}
+<div class="km-page-head"><div><h1>AI Models &amp; API Status</h1><p>Transparent readiness checklist for trained local models and external environment keys.</p></div></div>
+<div class="row g-4">
+  <div class="col-md-6">
+    <div class="km-panel h-100">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h2 class="km-panel-title">Plant Disease CNN (Keras)</h2>
+        <span class="km-tag {{ 'km-tag-success' if disease.available else 'km-tag-warning' }}">{{ 'Ready' if disease.available else 'Not Trained' }}</span>
+      </div>
+      <div class="small km-muted mb-2">Model file: <code>{{ disease.model_path }}</code></div>
+      <div class="small mb-2">Loaded in memory: {{ 'Yes' if disease.loaded_in_memory else 'No (lazy load)' }}</div>
+      {% if not disease.available %}<code class="km-code">{{ disease.setup_command }}</code>{% endif %}
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="km-panel h-100">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h2 class="km-panel-title">Crop Recommender (Scikit-learn)</h2>
+        <span class="km-tag {{ 'km-tag-success' if crop.available else 'km-tag-warning' }}">{{ 'Ready' if crop.available else 'Not Trained' }}</span>
+      </div>
+      <div class="small km-muted mb-2">Model file: <code>{{ crop.model_path }}</code></div>
+      {% if crop.metrics %}<div class="small mb-2">Accuracy: <strong>{{ crop.metrics.test_accuracy }}</strong> &middot; Macro F1: <strong>{{ crop.metrics.macro_f1 }}</strong></div>{% endif %}
+      {% if not crop.available %}<code class="km-code">{{ crop.setup_command }}</code>{% endif %}
+    </div>
+  </div>
+  <div class="col-12">
+    <div class="km-panel">
+      <h2 class="km-panel-title mb-3">External API Credentials (.env)</h2>
+      <div class="row g-3 small">
+        <div class="col-md-3">OpenWeatherMap (<code>WEATHER_API_KEY</code>): <span class="km-tag {{ 'km-tag-success' if weather_key_set else 'km-tag-warning' }}">{{ 'Set' if weather_key_set else 'Missing' }}</span></div>
+        <div class="col-md-3">Agmarknet (<code>MARKET_API_KEY</code>): <span class="km-tag {{ 'km-tag-success' if market_key_set else 'km-tag-warning' }}">{{ 'Set' if market_key_set else 'Missing' }}</span></div>
+        <div class="col-md-3">Gemini AI (<code>GEMINI_API_KEY</code>): <span class="km-tag {{ 'km-tag-success' if assistant.available else 'km-tag-warning' }}">{{ 'Set' if assistant.available else 'Missing' }}</span></div>
+        <div class="col-md-3">SMTP Email (<code>SMTP_EMAIL</code>): <span class="km-tag {{ 'km-tag-success' if smtp_set else 'km-tag-warning' }}">{{ 'Set' if smtp_set else 'Missing' }}</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends 'layouts/base_admin.html' %}
+{% block title %}System Settings — {{ app_name }}{% endblock %}
+{% block content %}
+<div class="km-page-head"><div><h1>System Settings</h1><p>Manage runtime platform options stored in MySQL. API keys remain safely inside <code>.env</code>.</p></div></div>
+<div class="km-panel" style="max-width:760px;">
+  <form method="POST">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% for s in settings %}
+      <div class="mb-3 pb-3 border-bottom" style="border-color:var(--km-border)!important;">
+        <label class="km-label">{{ s.setting_key }} <span class="km-tag km-tag-neutral ms-1">{{ s.setting_group }}</span></label>
+        <input type="text" name="setting_{{ s.setting_key }}" value="{{ s.setting_value or '' }}" class="form-control">
+        {% if s.description %}<div class="small km-muted mt-1">{{ s.description }}</div>{% endif %}
+      </div>
+    {% else %}
+      <p class="km-muted">No settings initialized yet. Run <code>flask init-db</code> to seed default settings.</p>
+    {% endfor %}
+    <button type="submit" class="btn-km-primary">Save Settings</button>
+  </form>
+</div>
+{% endblock %}

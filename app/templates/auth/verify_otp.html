@@ -1,0 +1,43 @@
+{% extends 'layouts/base_auth.html' %}
+{% block title %}Verify Email — {{ app_name }}{% endblock %}
+{% block content %}
+<div class="mb-4">
+  <span class="km-eyebrow">{{ t('auth_otp_eyebrow') }}</span>
+  <h1 class="km-serif fs-2 mb-1">{{ t('auth_otp_title') }}</h1>
+  <p class="small km-muted mb-0">
+    We sent a verification code to <strong style="color:var(--km-ink);">{{ email }}</strong>. It expires in 10 minutes.
+  </p>
+</div>
+
+<form method="POST" novalidate>
+  {{ form.hidden_tag() }}
+  <div class="mb-3">
+    <label class="km-label" for="otp_code">{{ form.otp_code.label.text }}</label>
+    {{ form.otp_code(class_='form-control km-mono text-center fs-4 fw-semibold', id='otp_code', maxlength='6', inputmode='numeric', placeholder='000000', autocomplete='one-time-code', style='letter-spacing:0.45em;padding:0.75rem;') }}
+    {% for err in form.otp_code.errors %}
+      <span class="km-field-error">{{ err }}</span>
+    {% endfor %}
+  </div>
+  <button type="submit" class="btn-km-primary w-100 py-2">{{ t('auth_otp_btn') }} <i class="bi bi-check2-circle"></i></button>
+</form>
+
+<div class="d-flex justify-content-between align-items-center mt-3">
+  <span class="small km-muted">Didn't receive the code?</span>
+  <form method="POST" action="{{ url_for('auth.resend_otp') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="btn btn-link p-0 small fw-semibold" style="color:var(--km-forest);">{{ t('auth_otp_resend') }}</button>
+  </form>
+</div>
+
+{% if dev_otp_preview %}
+<div class="km-setup-box mt-4">
+  <strong class="d-block mb-1 small">Local Preview Code</strong>
+  <p class="small km-muted mb-1">Email delivery is not active yet in this local environment. Use this verification code to continue:</p>
+  <div class="km-mono fs-4 fw-bold text-center py-2 rounded" style="background:var(--km-forest-soft);color:var(--km-forest);letter-spacing:0.35em;">{{ dev_otp_preview }}</div>
+</div>
+{% endif %}
+
+<p class="small text-center km-muted mt-4 mb-0">
+  Wrong email? <a href="{{ url_for('auth.register') }}" class="fw-semibold">Go back to registration</a>
+</p>
+{% endblock %}

@@ -1,0 +1,94 @@
+{% extends 'layouts/base_farmer.html' %}
+{% from 'components/macros.html' import render_pagination %}
+{% block title %}Mandi Market Prices — {{ app_name }}{% endblock %}
+{% block breadcrumb %}Intelligence / Mandi Prices{% endblock %}
+{% block content %}
+<div class="km-page-head">
+  <div><h1>{{ t('mkt_page_title') }}</h1><p>{{ t('mkt_page_sub') }}</p></div>
+  <form method="POST" action="{{ url_for('market.sync') }}" class="d-flex gap-2" onsubmit="const b=this.querySelector('button[type=submit]');b.disabled=true;b.innerHTML='<span class=\'spinner-border spinner-border-sm me-2\'></span>Syncing...';">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="state" value="{{ active_state }}">
+    <input type="hidden" name="commodity" value="{{ active_commodity }}">
+    <button type="submit" class="btn-km-earth btn-km-sm"><i class="bi bi-arrow-repeat"></i> {{ t('mkt_sync_btn') }}</button>
+  </form>
+</div>
+
+{% if has_demo %}
+<div class="km-alert km-alert-info">
+  <span>Rows marked <strong>Reference</strong> reflect stored baseline market quotes. Use <em>Sync Live Rates</em> to check for the latest mandi updates.</span>
+</div>
+{% endif %}
+
+<form method="GET" class="row g-2 mb-4 align-items-end">
+  <div class="col-md-4">
+    <label class="km-label">Commodity</label>
+    <select name="commodity" class="form-select">
+      <option value="">All Commodities</option>
+      {% for c in commodities %}<option value="{{ c }}" {{ 'selected' if active_commodity == c }}>{{ c }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-md-4">
+    <label class="km-label">State</label>
+    <select name="state" class="form-select">
+      <option value="">All States</option>
+      {% for s in states %}<option value="{{ s }}" {{ 'selected' if active_state == s }}>{{ s }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-md-4 d-flex gap-2">
+    <button type="submit" class="btn-km-primary flex-grow-1">{{ t('common_apply_filters') }}</button>
+    <a href="{{ url_for('market.index') }}" class="btn-km-secondary">{{ t('common_reset') }}</a>
+  </div>
+</form>
+
+{% if chart_labels %}
+<div class="km-panel mb-4">
+  <div class="km-panel-header"><h2 class="km-panel-title">{{ t('mkt_spread_title') }}</h2></div>
+  <div style="height:240px; position:relative;"><canvas id="marketSpreadChart"></canvas></div>
+</div>
+{% endif %}
+
+<div class="km-table-wrap">
+  <table class="km-table">
+    <thead><tr><th>Date</th><th>Commodity</th><th>Market / District</th><th>State</th><th class="text-end">Min</th><th class="text-end">Modal</th><th class="text-end">Max</th><th>Source</th></tr></thead>
+    <tbody>
+      {% for m in prices %}
+      <tr>
+        <td class="small km-mono">{{ m.price_date.strftime('%d %b %Y') }}</td>
+        <td><strong style="color:var(--km-ink);">{{ m.commodity }}</strong><div class="small km-muted">{{ m.variety or 'Common' }}</div></td>
+        <td>{{ m.market_name }}<div class="small km-muted">{{ m.district or '' }}</div></td>
+        <td>{{ m.state }}</td>
+        <td class="text-end km-mono">₹{{ "%.0f"|format(m.min_price) }}</td>
+        <td class="text-end km-mono fw-semibold" style="color:var(--km-forest);">₹{{ "%.0f"|format(m.modal_price) }}</td>
+        <td class="text-end km-mono">₹{{ "%.0f"|format(m.max_price) }}</td>
+        <td>
+          {% if m.is_demo %}<span class="km-tag km-tag-neutral">Reference</span>{% else %}<span class="km-tag km-tag-success">Live</span>{% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="8" class="text-center py-4 km-muted">No mandi price entries matched.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{{ render_pagination(pagination, 'market.index', {'commodity': active_commodity, 'state': active_state}) }}
+{% endblock %}
+{% block scripts %}
+{% if chart_labels %}
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    new Chart(document.getElementById("marketSpreadChart"), {
+      type: "bar",
+      data: {
+        labels: {{ chart_labels | tojson }},
+        datasets: [
+          { label: "Min", data: {{ chart_min | tojson }}, backgroundColor: "#8ba38f", borderRadius: 3 },
+          { label: "Modal", data: {{ chart_modal | tojson }}, backgroundColor: "#163a2b", borderRadius: 3 },
+          { label: "Max", data: {{ chart_max | tojson }}, backgroundColor: "#b86b35", borderRadius: 3 }
+        ]
+      },
+      options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
+    });
+  });
+</script>
+{% endif %}
+{% endblock %}

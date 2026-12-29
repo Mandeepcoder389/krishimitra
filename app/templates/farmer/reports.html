@@ -1,0 +1,31 @@
+{% extends 'layouts/base_farmer.html' %}
+{% block title %}Reports &amp; Exports — {{ app_name }}{% endblock %}
+{% block breadcrumb %}Records / Reports &amp; Exports{% endblock %}
+{% block content %}
+<div class="km-page-head">
+  <div><h1>{{ t('rep_title') }}</h1><p>{{ t('rep_sub') }}</p></div>
+</div>
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="km-panel h-100">
+      <div class="km-eyebrow">PDF Summary</div>
+      <h2 class="km-serif fs-3 mb-2">{{ t('rep_pdf_title') }}</h2>
+      <p class="small km-muted mb-4">Includes summary figures, plots, crops, latest expenses, harvests, and pending tasks formatted cleanly for A4 printing.</p>
+      <a href="{{ url_for('farmer.download_pdf_report') }}" class="btn-km-primary"><i class="bi bi-file-earmark-pdf"></i> {{ t('rep_pdf_btn') }}</a>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="km-panel h-100">
+      <div class="km-panel-header"><h2 class="km-panel-title">CSV Spreadsheet Exports</h2></div>
+      <div class="d-flex flex-column gap-2">
+        {% for key, label in [('farms','Farms & Plots'), ('crops','Crop Records'), ('expenses','Expenses Ledger'), ('harvests','Harvest Records'), ('tasks','Field Tasks')] %}
+        <div class="d-flex justify-content-between align-items-center py-2 border-bottom" style="border-color:var(--km-border)!important;">
+          <div><strong class="small" style="color:var(--km-ink);">{{ label }}</strong> <span class="small km-muted ms-2">({{ counts[key] }} rows)</span></div>
+          <a href="{{ url_for('farmer.download_csv', dataset=key) }}" class="btn-km-secondary btn-km-sm"><i class="bi bi-download"></i> CSV</a>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

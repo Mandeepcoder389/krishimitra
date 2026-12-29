@@ -1,0 +1,100 @@
+{# Reusable KrishiMitra Jinja2 Macros #}
+
+{% macro brand_logo(show_sub=True) %}
+<span class="km-brand">
+  <span class="km-brand-mark" aria-hidden="true">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 21V9"/>
+      <path d="M12 13c0-4.5 3.6-7.5 8-7.5 0 4.5-3.2 7.5-8 7.5Z"/>
+      <path d="M12 16c0-3.8-3-6.5-7-6.5 0 3.8 2.8 6.5 7 6.5Z"/>
+      <path d="M6 21h12"/>
+    </svg>
+  </span>
+  <span>
+    <span>{{ t('brand_name', 'KrishiMitra') }}</span>
+    {% if show_sub %}<span class="km-brand-sub">{{ t('brand_tagline', 'Smart Farming Companion') }}</span>{% endif %}
+  </span>
+</span>
+{% endmacro %}
+
+{% macro render_flashes() %}
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="km-flashes" role="status" aria-live="polite">
+        {% for category, message in messages %}
+          {% set cls = category if category in ('success', 'warning', 'danger', 'info') else 'info' %}
+          <div class="km-alert km-alert-{{ cls }}">
+            <span>{{ message }}</span>
+            <button type="button" class="km-alert-close" aria-label="Dismiss">&times;</button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+{% endmacro %}
+
+{% macro render_field(field, placeholder='', type=None, rows=None) %}
+  <div class="mb-3">
+    <label class="km-label" for="{{ field.id }}">{{ field.label.text }}</label>
+    {% set kwargs = {'class': 'form-control', 'id': field.id} %}
+    {% if placeholder %}{% set _ = kwargs.update({'placeholder': placeholder}) %}{% endif %}
+    {% if type %}{% set _ = kwargs.update({'type': type}) %}{% endif %}
+    {% if rows %}{% set _ = kwargs.update({'rows': rows}) %}{% endif %}
+    {% if field.type == 'SelectField' %}
+      {{ field(class_='form-select', id=field.id) }}
+    {% elif field.type == 'TextAreaField' %}
+      {{ field(**kwargs) }}
+    {% else %}
+      {{ field(**kwargs) }}
+    {% endif %}
+    {% if field.errors %}
+      {% for error in field.errors %}
+        <span class="km-field-error">{{ error }}</span>
+      {% endfor %}
+    {% endif %}
+  </div>
+{% endmacro %}
+
+{% macro render_password_field(field, placeholder='') %}
+  <div class="mb-3">
+    <label class="km-label" for="{{ field.id }}">{{ field.label.text }}</label>
+    <div class="km-pw-wrap">
+      {{ field(class_='form-control', id=field.id, placeholder=placeholder, autocomplete='off') }}
+      <button type="button" class="km-pw-toggle" data-pw-toggle="{{ field.id }}" aria-label="Toggle password visibility">
+        <i class="bi bi-eye"></i>
+      </button>
+    </div>
+    {% if field.errors %}
+      {% for error in field.errors %}
+        <span class="km-field-error">{{ error }}</span>
+      {% endfor %}
+    {% endif %}
+  </div>
+{% endmacro %}
+
+{% macro render_pagination(pagination, endpoint, extra_args=None) %}
+  {% if pagination and pagination.pages > 1 %}
+    {% set args = extra_args or {} %}
+    <nav aria-label="Pagination">
+      <ul class="km-pagination">
+        {% if pagination.has_prev %}
+          <li><a href="{{ url_for(endpoint, page=pagination.prev_num, **args) }}" aria-label="Previous"><i class="bi bi-chevron-left"></i></a></li>
+        {% endif %}
+        {% for p in pagination.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+          {% if p %}
+            {% if p == pagination.page %}
+              <li class="active"><span>{{ p }}</span></li>
+            {% else %}
+              <li><a href="{{ url_for(endpoint, page=p, **args) }}">{{ p }}</a></li>
+            {% endif %}
+          {% else %}
+            <li><span>&hellip;</span></li>
+          {% endif %}
+        {% endfor %}
+        {% if pagination.has_next %}
+          <li><a href="{{ url_for(endpoint, page=pagination.next_num, **args) }}" aria-label="Next"><i class="bi bi-chevron-right"></i></a></li>
+        {% endif %}
+      </ul>
+    </nav>
+  {% endif %}
+{% endmacro %}

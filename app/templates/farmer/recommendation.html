@@ -1,0 +1,107 @@
+{% extends 'layouts/base_farmer.html' %}
+{% from 'components/macros.html' import render_field %}
+{% block title %}Crop Advisory — {{ app_name }}{% endblock %}
+{% block breadcrumb %}Intelligence / Crop Advisory{% endblock %}
+{% block content %}
+<div class="km-page-head">
+  <div><h1>{{ t('rec_title') }}</h1><p>{{ t('rec_sub') }}</p></div>
+  <span class="km-tag {{ 'km-tag-success' if model_status.available else 'km-tag-warning' }}">
+    {{ t('common_ready') if model_status.available else 'Temporarily Unavailable' }}
+  </span>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="km-panel">
+      <div class="km-panel-header"><h2 class="km-panel-title">{{ t('rec_form_title') }}</h2></div>
+      <form method="POST" id="cropRecForm" onsubmit="const b=this.querySelector('button[type=submit]');b.disabled=true;b.innerHTML='<span class=\'spinner-border spinner-border-sm me-2\'></span>Analyzing soil data...';">
+        {{ form.hidden_tag() }}
+        {% if farms_json %}{{ render_field(form.farm_id) }}{% endif %}
+        <div class="row g-2">
+          <div class="col-4">{{ render_field(form.nitrogen, '90') }}</div>
+          <div class="col-4">{{ render_field(form.phosphorus, '42') }}</div>
+          <div class="col-4">{{ render_field(form.potassium, '43') }}</div>
+        </div>
+        <div class="row g-2">
+          <div class="col-6">{{ render_field(form.temperature, '24.5') }}</div>
+          <div class="col-6">{{ render_field(form.humidity, '78') }}</div>
+        </div>
+        <div class="row g-2">
+          <div class="col-4">{{ render_field(form.ph, '6.5') }}</div>
+          <div class="col-4">{{ render_field(form.rainfall, '190') }}</div>
+          <div class="col-4">{{ render_field(form.season) }}</div>
+        </div>
+        <button type="submit" class="btn-km-primary w-100">{{ t('rec_btn') }}</button>
+      </form>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    {% if latest_result %}
+    <div class="km-panel mb-4">
+      {% if latest_result.status == 'completed' %}
+        <div class="km-eyebrow">Recommended Crop</div>
+        <h2 class="km-serif fs-2 mb-1">{{ latest_result.recommended_crop }}</h2>
+        {% if latest_result.confidence is not none %}
+          <p class="small km-muted mb-2">Confidence: <strong class="km-mono">{{ latest_result.confidence }}%</strong></p>
+        {% endif %}
+        {% if latest_result.rationale %}
+          <p class="small mb-3">{{ latest_result.rationale }}</p>
+        {% endif %}
+        {% if latest_result.alternatives %}
+          <div class="small fw-semibold mb-1" style="color:var(--km-ink);">Other Suitable Options:</div>
+          <div class="d-flex flex-wrap gap-2">
+            {% for alt in latest_result.alternatives %}
+              <span class="km-tag km-tag-neutral">{{ alt.crop }}{% if alt.confidence is not none %} <span class="km-mono">{{ alt.confidence }}%</span>{% endif %}</span>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% else %}
+        <div class="km-tag km-tag-neutral mb-2">Saved</div>
+        <p class="small mb-0">{{ latest_result.message }}</p>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    <div class="km-table-wrap">
+      <table class="km-table">
+        <thead><tr><th>Date</th><th>N / P / K</th><th>Temp / pH / Rain</th><th>Recommendation</th></tr></thead>
+        <tbody>
+          {% for h in history %}
+          <tr>
+            <td class="small km-mono">{{ h.created_at.strftime('%d %b %Y') }}</td>
+            <td class="small km-mono">{{ "%.0f"|format(h.nitrogen) }} / {{ "%.0f"|format(h.phosphorus) }} / {{ "%.0f"|format(h.potassium) }}</td>
+            <td class="small km-mono">{{ "%.1f"|format(h.temperature) }}°C &middot; pH {{ "%.1f"|format(h.ph) }} &middot; {{ "%.0f"|format(h.rainfall) }}mm</td>
+            <td>
+              {% if h.status == 'completed' and h.recommended_crop %}
+                <span class="km-tag km-tag-success">{{ h.recommended_crop }}{% if h.confidence is not none %} ({{ h.confidence }}%){% endif %}</span>
+              {% else %}
+                <span class="km-tag km-tag-neutral">Inputs Logged</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="4" class="text-center py-4 km-muted small">No crop advisory submissions yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const farms = {{ farms_json | tojson }};
+    const sel = document.getElementById("farm_id");
+    if (!sel) return;
+    sel.addEventListener("change", () => {
+      const f = farms.find((x) => String(x.id) === sel.value);
+      if (!f) return;
+      if (f.nitrogen !== null) document.getElementById("nitrogen").value = f.nitrogen;
+      if (f.phosphorus !== null) document.getElementById("phosphorus").value = f.phosphorus;
+      if (f.potassium !== null) document.getElementById("potassium").value = f.potassium;
+      if (f.soil_ph !== null) document.getElementById("ph").value = f.soil_ph;
+    });
+  });
+</script>
+{% endblock %}

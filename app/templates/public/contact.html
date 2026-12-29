@@ -1,0 +1,66 @@
+{% extends 'layouts/base_public.html' %}
+{% from 'components/macros.html' import render_field %}
+{% block title %}Contact — {{ app_name }}{% endblock %}
+{% block content %}
+<section class="km-page-hero">
+  <div class="container">
+    <span class="km-eyebrow">{{ t('contact_eyebrow') }}</span>
+    <h1 class="km-section-title mb-2">{{ t('contact_hero_title') }}</h1>
+    <p class="km-muted mb-0" style="max-width:640px;">{{ t('contact_hero_sub') }}</p>
+  </div>
+</section>
+
+<section class="km-section">
+  <div class="container">
+    <div class="row g-5">
+      <div class="col-lg-7">
+        <div class="km-panel">
+          <div class="km-panel-header"><h2 class="km-panel-title">{{ t('contact_form_title') }}</h2></div>
+          <form method="POST" novalidate>
+            {{ form.hidden_tag() }}
+            <div class="row g-3">
+              <div class="col-md-6">{{ render_field(form.name, 'Your full name') }}</div>
+              <div class="col-md-6">{{ render_field(form.email, 'name@example.com') }}</div>
+            </div>
+            <div class="row g-3">
+              <div class="col-md-6">{{ render_field(form.phone, '+91 98XXXXXXXX') }}</div>
+              <div class="col-md-6">{{ render_field(form.subject, 'How can we help?') }}</div>
+            </div>
+            {{ render_field(form.message, 'Describe your question or feedback...', rows=6) }}
+            <button type="submit" class="btn-km-primary">{{ t('common_send_message') }} <i class="bi bi-send"></i></button>
+          </form>
+        </div>
+      </div>
+      <div class="col-lg-5 d-flex flex-column gap-3">
+        <div class="km-panel km-public-surface">
+          <h3 class="fs-5 mb-2">{{ t('contact_desk_title') }}</h3>
+          <p class="small km-muted mb-3">{{ t('contact_desk_desc') }}</p>
+          <div class="d-flex flex-column gap-2 small">
+            <div><i class="bi bi-envelope me-2" style="color:var(--km-earth);"></i> support@krishimitra.local</div>
+            <div><i class="bi bi-clock me-2" style="color:var(--km-earth);"></i> Mon – Sat, 9:00 AM – 6:00 PM IST</div>
+            <div><i class="bi bi-translate me-2" style="color:var(--km-earth);"></i> English, Bengali (বাংলা) &amp; Hindi (हिन्दी)</div>
+          </div>
+        </div>
+        <div class="km-panel km-public-surface">
+          <h3 class="fs-6 mb-2">{{ t('contact_tips_title') }}</h3>
+          <ul class="small km-muted mb-0 ps-3 d-flex flex-column gap-2">
+            <li>Didn't receive your sign-up OTP? Check your spam folder or use <strong>Resend Code</strong>.</li>
+            <li>Update your preferred language and district anytime from <strong>Profile &amp; Security</strong>.</li>
+            <li>Browse seasonal crop and irrigation guides in our <strong>Resources</strong> library.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="km-section km-section-alt km-reveal">
+  <div class="container">
+    <div class="km-editorial-grid">
+      <div class="km-editorial-cell"><div class="km-step-num">GROWERS</div><h3 class="fs-6 mb-1">Account &amp; Onboarding</h3><p class="small km-muted mb-0">Help with email OTP verification, plot registration, and seasonal record-keeping.</p></div>
+      <div class="km-editorial-cell"><div class="km-step-num">PARTNERS</div><h3 class="fs-6 mb-1">FPOs &amp; Cooperatives</h3><p class="small km-muted mb-0">Group onboarding, regional resource publishing, and custom report workflows.</p></div>
+      <div class="km-editorial-cell"><div class="km-step-num">FEEDBACK</div><h3 class="fs-6 mb-1">Language Expansion</h3><p class="small km-muted mb-0">Request additional regional language packs beyond English, Bengali, and Hindi.</p></div>
+    </div>
+  </div>
+</section>
+{% endblock %}

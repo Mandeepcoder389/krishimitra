@@ -1,0 +1,50 @@
+{% extends 'layouts/base_farmer.html' %}
+{% from 'components/macros.html' import render_field, render_password_field %}
+{% block title %}Profile &amp; Security — {{ app_name }}{% endblock %}
+{% block breadcrumb %}Account / Profile &amp; Security{% endblock %}
+{% block content %}
+<div class="km-page-head">
+  <div><h1>{{ t('sidebar_profile') }}</h1><p>Manage your location, preferred language, theme, and password.</p></div>
+</div>
+<div class="row g-4">
+  <div class="col-lg-7" id="editProfile">
+    <div class="km-panel">
+      <div class="km-panel-header"><h2 class="km-panel-title">Farmer Profile</h2></div>
+      <form method="POST">
+        {{ profile_form.hidden_tag() }}
+        <input type="hidden" name="action" value="update_profile">
+        {{ render_field(profile_form.full_name) }}
+        <div class="row g-2">
+          <div class="col-md-6">
+            <div class="mb-3"><label class="km-label">Email Address</label><input class="form-control" value="{{ current_user.email }}" disabled></div>
+          </div>
+          <div class="col-md-6">{{ render_field(profile_form.mobile) }}</div>
+        </div>
+        <div class="row g-2">
+          <div class="col-md-4">{{ render_field(profile_form.state) }}</div>
+          <div class="col-md-4">{{ render_field(profile_form.district) }}</div>
+          <div class="col-md-4">{{ render_field(profile_form.village) }}</div>
+        </div>
+        <div class="row g-2">
+          <div class="col-md-6">{{ render_field(profile_form.preferred_language) }}</div>
+          <div class="col-md-6">{{ render_field(profile_form.theme_preference) }}</div>
+        </div>
+        <button type="submit" class="btn-km-primary">Save Preferences</button>
+      </form>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="km-panel">
+      <div class="km-panel-header"><h2 class="km-panel-title">Change Password</h2></div>
+      <form method="POST">
+        {{ pw_form.hidden_tag() }}
+        <input type="hidden" name="action" value="change_password">
+        {{ render_password_field(pw_form.current_password) }}
+        {{ render_password_field(pw_form.new_password) }}
+        {{ render_password_field(pw_form.confirm_password) }}
+        <button type="submit" class="btn-km-earth w-100">Update Password</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

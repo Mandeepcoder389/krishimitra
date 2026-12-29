@@ -1,0 +1,45 @@
+# Environment & Secrets
+.env
+.env.local
+.env.production
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.venv/
+venv/
+env/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Flask / Instance private uploads & logs
+instance/private_uploads/*
+!instance/private_uploads/.gitkeep
+*.log
+logs/
+
+# ML Datasets & large trained models
+datasets/*
+!datasets/.gitkeep
+trained_models/*
+!trained_models/.gitkeep
+*.h5
+*.keras
+*.joblib
+*.pkl
+*.pt
+*.pth
+
+# Generated audio cache
+app/static/audio_cache/*
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

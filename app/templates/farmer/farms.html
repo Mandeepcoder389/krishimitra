@@ -1,0 +1,70 @@
+{% extends 'layouts/base_farmer.html' %}
+{% from 'components/macros.html' import render_field %}
+{% block title %}Farms &amp; Plots — {{ app_name }}{% endblock %}
+{% block breadcrumb %}Farm Workspace / Farms &amp; Plots{% endblock %}
+{% block content %}
+<div class="km-page-head">
+  <div><h1>{{ t('sidebar_farms') }}</h1><p>Register each plot with soil-test NPK and irrigation details for faster advisory autofill.</p></div>
+  <a href="{{ url_for('farmer.download_csv', dataset='farms') }}" class="btn-km-secondary btn-km-sm"><i class="bi bi-filetype-csv"></i> {{ t('common_export_csv') }}</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="km-panel">
+      <div class="km-panel-header"><h2 class="km-panel-title">Add Farm / Plot</h2></div>
+      <form method="POST" novalidate>
+        {{ form.hidden_tag() }}
+        {{ render_field(form.name, 'e.g. North Paddy Plot') }}
+        <div class="row g-2">
+          <div class="col-md-6">{{ render_field(form.state, 'West Bengal') }}</div>
+          <div class="col-md-6">{{ render_field(form.district, 'Hooghly') }}</div>
+        </div>
+        <div class="row g-2">
+          <div class="col-md-6">{{ render_field(form.area_acres, '2.50') }}</div>
+          <div class="col-md-6">{{ render_field(form.soil_type) }}</div>
+        </div>
+        <div class="row g-2">
+          <div class="col-md-6">{{ render_field(form.irrigation_type) }}</div>
+          <div class="col-md-6">{{ render_field(form.water_source, 'Canal / Borewell') }}</div>
+        </div>
+        <div class="row g-2">
+          <div class="col-3">{{ render_field(form.soil_ph, '6.5') }}</div>
+          <div class="col-3">{{ render_field(form.nitrogen, 'N') }}</div>
+          <div class="col-3">{{ render_field(form.phosphorus, 'P') }}</div>
+          <div class="col-3">{{ render_field(form.potassium, 'K') }}</div>
+        </div>
+        {{ render_field(form.notes, 'Optional plot notes...', rows=2) }}
+        <button type="submit" class="btn-km-primary w-100">Save Farm Plot</button>
+      </form>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="km-table-wrap">
+      <table class="km-table">
+        <thead><tr><th>Plot Name</th><th>Area</th><th>Soil &amp; pH</th><th>Irrigation</th><th></th></tr></thead>
+        <tbody>
+          {% for f in farms %}
+          <tr>
+            <td>
+              <div class="fw-semibold" style="color:var(--km-ink);">{{ f.name }}</div>
+              <div class="small km-muted">{{ f.district or '' }}{% if f.district and f.state %}, {% endif %}{{ f.state or '' }}</div>
+            </td>
+            <td class="km-mono">{{ "%.2f"|format(f.area_acres) }} ac</td>
+            <td>{{ f.soil_type or '—' }}{% if f.soil_ph is not none %}<div class="small km-muted">pH {{ "%.1f"|format(f.soil_ph) }}</div>{% endif %}</td>
+            <td>{{ f.irrigation_type or '—' }}</td>
+            <td class="text-end">
+              <form method="POST" action="{{ url_for('farmer.delete_farm', farm_id=f.id) }}" data-confirm="Delete farm '{{ f.name }}' and its linked crops?">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn-km-danger btn-km-sm"><i class="bi bi-trash"></i></button>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5" class="text-center py-4 km-muted">No farms registered yet. Add your first plot on the left.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

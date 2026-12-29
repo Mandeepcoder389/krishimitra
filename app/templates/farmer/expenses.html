@@ -1,0 +1,77 @@
+{% extends 'layouts/base_farmer.html' %}
+{% from 'components/macros.html' import render_field %}
+{% block title %}Expenses — {{ app_name }}{% endblock %}
+{% block breadcrumb %}Records / Expenses{% endblock %}
+{% block content %}
+<div class="km-page-head">
+  <div><h1>{{ t('sidebar_expenses') }}</h1><p>Total logged spend: <strong class="km-mono" style="color:var(--km-ink);">{{ total | inr }}</strong></p></div>
+  <a href="{{ url_for('farmer.download_csv', dataset='expenses') }}" class="btn-km-secondary btn-km-sm"><i class="bi bi-filetype-csv"></i> {{ t('common_export_csv') }}</a>
+</div>
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="km-panel">
+      <div class="km-panel-header"><h2 class="km-panel-title">Record Expense</h2></div>
+      <form method="POST">
+        {{ form.hidden_tag() }}
+        {{ render_field(form.title, 'e.g. DAP Fertilizer (2 bags)') }}
+        <div class="row g-2">
+          <div class="col-6">{{ render_field(form.category) }}</div>
+          <div class="col-6">{{ render_field(form.amount, '2500') }}</div>
+        </div>
+        <div class="row g-2">
+          <div class="col-6">{{ render_field(form.expense_date, type='date') }}</div>
+          <div class="col-6">{{ render_field(form.payment_method) }}</div>
+        </div>
+        {{ render_field(form.vendor, 'Local Agri Depot') }}
+        {% if form.farm_id.choices|length > 1 %}{{ render_field(form.farm_id) }}{% endif %}
+        {% if form.crop_id.choices|length > 1 %}{{ render_field(form.crop_id) }}{% endif %}
+        <button type="submit" class="btn-km-primary w-100">Save Expense</button>
+      </form>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    {% if cat_labels %}
+    <div class="km-panel mb-4">
+      <div class="km-panel-header"><h2 class="km-panel-title">Spending Breakdown</h2></div>
+      <div style="height:210px; position:relative;"><canvas id="expenseBarChart"></canvas></div>
+    </div>
+    {% endif %}
+    <div class="km-table-wrap">
+      <table class="km-table">
+        <thead><tr><th>Date</th><th>Description</th><th>Category</th><th class="text-end">Amount</th><th></th></tr></thead>
+        <tbody>
+          {% for e in expenses %}
+          <tr>
+            <td class="km-mono small">{{ e.expense_date.strftime('%d %b %Y') }}</td>
+            <td><div class="fw-semibold" style="color:var(--km-ink);">{{ e.title }}</div><div class="small km-muted">{{ e.vendor or e.payment_method or '' }}</div></td>
+            <td><span class="km-tag km-tag-neutral">{{ e.category|replace('_',' ')|title }}</span></td>
+            <td class="text-end km-mono fw-semibold">{{ e.amount | inr }}</td>
+            <td class="text-end">
+              <form method="POST" action="{{ url_for('farmer.delete_expense', expense_id=e.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn-km-danger btn-km-sm"><i class="bi bi-trash"></i></button>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5" class="text-center py-4 km-muted">No expenses recorded yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+{% if cat_labels %}
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    new Chart(document.getElementById("expenseBarChart"), {
+      type: "bar",
+      data: { labels: {{ cat_labels | tojson }}, datasets: [{ label: "₹", data: {{ cat_values | tojson }}, backgroundColor: "#b86b35", borderRadius: 4 }] },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+    });
+  });
+</script>
+{% endif %}
+{% endblock %}

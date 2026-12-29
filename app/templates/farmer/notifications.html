@@ -1,0 +1,29 @@
+{% extends 'layouts/base_farmer.html' %}
+{% block title %}Notifications — {{ app_name }}{% endblock %}
+{% block breadcrumb %}Account / Notifications{% endblock %}
+{% block content %}
+<div class="km-page-head">
+  <div><h1>{{ t('sidebar_notifications') }}</h1><p>System notices, security updates, and reminders for your workspace.</p></div>
+  <form method="POST" action="{{ url_for('farmer.mark_all_notifications_read') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="btn-km-secondary btn-km-sm">Mark All Read</button>
+  </form>
+</div>
+<div class="km-panel">
+  {% for n in notifications %}
+    <div class="d-flex justify-content-between align-items-start gap-3 py-3 border-bottom" style="border-color:var(--km-border)!important; opacity:{{ '0.7' if n.is_read else '1' }};">
+      <div>
+        <div class="d-flex align-items-center gap-2 mb-1">
+          <span class="km-tag km-tag-{{ n.level if n.level in ('success','warning','danger','info') else 'info' }}">{{ n.category|title }}</span>
+          <strong style="color:var(--km-ink);">{{ n.title }}</strong>
+        </div>
+        <p class="small mb-1">{{ n.message }}</p>
+        <div class="small km-muted">{{ n.created_at.strftime('%d %b %Y, %I:%M %p') }}</div>
+      </div>
+      {% if n.link_url %}<a href="{{ n.link_url }}" class="btn-km-secondary btn-km-sm">Open</a>{% endif %}
+    </div>
+  {% else %}
+    <div class="py-5 text-center km-muted">You are all caught up — no notifications yet.</div>
+  {% endfor %}
+</div>
+{% endblock %}

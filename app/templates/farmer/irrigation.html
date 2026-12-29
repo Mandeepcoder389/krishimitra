@@ -1,0 +1,74 @@
+{% extends 'layouts/base_farmer.html' %}
+{% from 'components/macros.html' import render_field %}
+{% block title %}Smart Irrigation Advisory — {{ app_name }}{% endblock %}
+{% block breadcrumb %}Intelligence / Irrigation{% endblock %}
+{% block content %}
+<div class="km-page-head">
+  <div><h1>{{ t('irr_title') }}</h1><p>Logged water use: <strong class="km-mono">{{ "%.0f"|format(total_liters) }} L</strong> &middot; Total duration: <strong class="km-mono">{{ total_minutes }} min</strong></p></div>
+</div>
+
+{% if hint %}
+  <div class="km-alert km-alert-{{ hint.level }}">
+    <span><strong>Live Weather Advisory ({{ hint.action }}):</strong> {{ hint.reason }}</span>
+  </div>
+{% else %}
+  <div class="km-alert km-alert-info">
+    <span>Live weather hints are currently unavailable for your location. Manual irrigation logging works anytime.</span>
+  </div>
+{% endif %}
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="km-panel">
+      <div class="km-panel-header"><h2 class="km-panel-title">Log Irrigation Session</h2></div>
+      {% if not has_farms %}
+        <div class="km-alert km-alert-warning mb-0">Add a <a href="{{ url_for('farmer.farms') }}" class="fw-semibold">farm plot</a> first.</div>
+      {% else %}
+      <form method="POST">
+        {{ form.hidden_tag() }}
+        {{ render_field(form.farm_id) }}
+        {% if form.crop_id.choices|length > 1 %}{{ render_field(form.crop_id) }}{% endif %}
+        <div class="row g-2">
+          <div class="col-6">{{ render_field(form.irrigation_date, type='date') }}</div>
+          <div class="col-6">{{ render_field(form.duration_minutes, '45') }}</div>
+        </div>
+        <div class="row g-2">
+          <div class="col-6">{{ render_field(form.water_volume_liters, '1500') }}</div>
+          <div class="col-6">{{ render_field(form.soil_moisture_pct, '58') }}</div>
+        </div>
+        {{ render_field(form.method) }}
+        {{ render_field(form.notes, 'Observations...', rows=2) }}
+        <button type="submit" class="btn-km-primary w-100">Save Irrigation Log</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="km-table-wrap">
+      <table class="km-table">
+        <thead><tr><th>Date</th><th>Plot / Crop</th><th>Method</th><th>Duration / Vol</th><th>Moisture</th><th>Advisory</th><th></th></tr></thead>
+        <tbody>
+          {% for l in logs %}
+          <tr>
+            <td class="small km-mono">{{ l.irrigation_date.strftime('%d %b %Y') }}</td>
+            <td><strong style="color:var(--km-ink);">{{ l.farm.name }}</strong><div class="small km-muted">{{ l.crop.crop_name if l.crop else 'All crops' }}</div></td>
+            <td>{{ l.method }}</td>
+            <td class="small km-mono">{{ l.duration_minutes }} min{% if l.water_volume_liters %} &middot; {{ "%.0f"|format(l.water_volume_liters) }} L{% endif %}</td>
+            <td class="small km-mono">{{ ("%.1f%%"|format(l.soil_moisture_pct)) if l.soil_moisture_pct is not none else '—' }}</td>
+            <td><span class="km-tag km-tag-neutral">{{ l.advisory_status or 'Logged' }}</span></td>
+            <td class="text-end">
+              <form method="POST" action="{{ url_for('irrigation.delete_log', log_id=l.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn-km-danger btn-km-sm"><i class="bi bi-trash"></i></button>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="7" class="text-center py-4 km-muted">No irrigation sessions recorded yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

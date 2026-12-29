@@ -1,0 +1,21 @@
+{% extends 'layouts/base_public.html' %}
+{% block title %}{{ page_title }} — {{ app_name }}{% endblock %}
+{% block content %}
+<section class="km-page-hero">
+  <div class="container"><h1 class="km-section-title mb-0">{{ page_title }}</h1></div>
+</section>
+<section class="km-section">
+  <div class="container" style="max-width:780px;">
+    <div class="km-panel">
+      {% if legal_type == 'privacy' %}
+        <p>KrishiMitra keeps all farmer account details, plots, crop logs, expenses, harvests, and uploaded leaf photos strictly private to the owning account.</p>
+        <p>Passwords are securely encrypted and never stored in plain text. Every new email registration is confirmed with a single-use 6-digit verification code (OTP).</p>
+        <p class="mb-0">We never sell or publicly share individual farm financial records or private uploaded photographs.</p>
+      {% else %}
+        <p>KrishiMitra provides digital record-keeping and decision-support tools for agriculture. Weather-based hints, market comparisons, and crop guidance are advisory in nature and should always be verified against local field conditions and qualified agronomy experts before major input decisions.</p>
+        <p class="mb-0">Account holders are responsible for keeping their login credentials and verification codes private.</p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

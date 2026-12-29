@@ -1,0 +1,10 @@
+{% extends 'layouts/base_public.html' %}
+{% block title %}403 Access Restricted — {{ app_name }}{% endblock %}
+{% block content %}
+<div class="container py-5 my-4 text-center" style="max-width:540px;">
+  <div class="km-eyebrow">Error 403</div>
+  <h1 class="km-serif mb-3">You do not have permission to view this page.</h1>
+  <p class="km-muted mb-4">This area is restricted to authorized owners or platform administrators.</p>
+  <a href="{{ url_for('main.index') }}" class="btn-km-primary">Return Home</a>
+</div>
+{% endblock %}

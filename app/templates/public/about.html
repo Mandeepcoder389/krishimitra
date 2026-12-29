@@ -1,0 +1,97 @@
+{% extends 'layouts/base_public.html' %}
+{% block title %}About — {{ app_name }}{% endblock %}
+{% block content %}
+<section class="km-page-hero">
+  <div class="container">
+    <span class="km-eyebrow">{{ t('about_eyebrow') }}</span>
+    <h1 class="km-section-title mb-2">{{ t('about_hero_title') }}</h1>
+    <p class="km-muted mb-0" style="max-width:660px;">{{ t('about_hero_sub') }}</p>
+  </div>
+</section>
+
+<section class="km-section">
+  <div class="container">
+    <div class="row g-5 align-items-center">
+      <div class="col-lg-6">
+        <div class="km-feature-photo"><img src="{{ url_for('static', filename='images/hero-farm.jpg') }}" alt="Indian farm landscape at golden hour"></div>
+      </div>
+      <div class="col-lg-6">
+        <span class="km-eyebrow">{{ t('about_mission_eyebrow') }}</span>
+        <h2 class="km-serif fs-2 mb-3">{{ t('about_mission_title') }}</h2>
+        <p>{{ t('about_mission_p1') }}</p>
+        <p class="mb-4">{{ t('about_mission_p2') }}</p>
+        <a href="{{ url_for('main.features') }}" class="btn-km-primary">{{ t('hero_cta_secondary') }} <i class="bi bi-arrow-right"></i></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="km-forest-band">
+  <div class="container">
+    <div class="row g-4 text-md-start">
+      <div class="col-md-4"><div class="km-band-stat"><div class="km-band-val">22</div><div class="km-band-lbl">Integrated farm planning, tracking &amp; advisory tools</div></div></div>
+      <div class="col-md-4"><div class="km-band-stat"><div class="km-band-val">28+ States</div><div class="km-band-lbl">Designed around regional Indian cropping calendars</div></div></div>
+      <div class="col-md-4"><div class="km-band-stat"><div class="km-band-val">EN / BN / HI</div><div class="km-band-lbl">Multilingual interface, guides &amp; voice assistance</div></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="km-section km-reveal">
+  <div class="container">
+    <div class="row mb-4">
+      <div class="col-lg-7">
+        <h2 class="km-section-title mb-2">{{ t('about_commit_title') }}</h2>
+      </div>
+    </div>
+    <div class="km-editorial-grid km-editorial-grid-2">
+      {% for num, title, desc in [
+        ('01', 'Clarity Over Clutter', 'Clean layouts, calm natural colours, and plain-language screens that let growers focus on their fields rather than menus.'),
+        ('02', 'Privacy First', 'Every plot, expense ledger, harvest sale, and uploaded leaf photo stays strictly private to its owning account.'),
+        ('03', 'Verified Access', 'Email OTP verification on sign-up and encrypted password storage keep every farm account safe.'),
+        ('04', 'Multilingual Comfort', 'Read guides, navigate the dashboard, and ask voice questions naturally in English, Bengali, or Hindi.')
+      ] %}
+      <div class="km-editorial-cell">
+        <div class="km-step-num">{{ num }}</div>
+        <h3 class="fs-5 mb-2">{{ title }}</h3>
+        <p class="small km-muted mb-0">{{ desc }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="km-section km-section-alt km-reveal">
+  <div class="container">
+    <div class="row g-5 align-items-center">
+      <div class="col-lg-5">
+        <h2 class="km-section-title mb-3">{{ t('about_serve_title') }}</h2>
+        <p class="km-muted mb-0">{{ t('about_serve_sub') }}</p>
+      </div>
+      <div class="col-lg-7">
+        <div class="km-table-wrap">
+          <table class="km-table">
+            <thead><tr><th>Group</th><th>How KrishiMitra Helps</th></tr></thead>
+            <tbody>
+              <tr><td class="fw-semibold">Individual Growers</td><td>Organize plots, expenses, harvest logs, irrigation routines, and weather alerts in one place.</td></tr>
+              <tr><td class="fw-semibold">Multi-Plot Families</td><td>Separate costs and revenues by plot so true crop profitability becomes crystal clear.</td></tr>
+              <tr><td class="fw-semibold">Farmer Cooperatives</td><td>Download clean seasonal PDF reports and spreadsheets ready for group meetings.</td></tr>
+              <tr><td class="fw-semibold">Regional Advisors</td><td>Share practical field guides in English, Bengali, and Hindi directly through the Resources library.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="km-section text-center">
+  <div class="container" style="max-width:620px;">
+    <h2 class="km-section-title mb-3">{{ t('cta_title') }}</h2>
+    <p class="km-muted mb-4">{{ t('cta_sub') }}</p>
+    <div class="d-flex flex-wrap justify-content-center gap-3">
+      <a href="{{ url_for('auth.register') }}" class="btn-km-primary">{{ t('cta_btn_primary') }}</a>
+      <a href="{{ url_for('main.contact') }}" class="btn-km-secondary">{{ t('cta_btn_secondary') }}</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends 'layouts/base_farmer.html' %}
+{% from 'components/macros.html' import render_field %}
+{% block title %}Crop Records — {{ app_name }}{% endblock %}
+{% block breadcrumb %}Farm Workspace / Crop Records{% endblock %}
+{% block content %}
+<div class="km-page-head">
+  <div><h1>{{ t('sidebar_crops') }}</h1><p>Track crop varieties, sowing windows, growth stages, and status across all plots.</p></div>
+  <a href="{{ url_for('farmer.download_csv', dataset='crops') }}" class="btn-km-secondary btn-km-sm"><i class="bi bi-filetype-csv"></i> {{ t('common_export_csv') }}</a>
+</div>
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="km-panel">
+      <div class="km-panel-header"><h2 class="km-panel-title">Log Crop Planting</h2></div>
+      {% if not has_farms %}
+        <div class="km-alert km-alert-warning mb-0">Register a <a href="{{ url_for('farmer.farms') }}" class="fw-semibold">farm plot</a> first before adding crops.</div>
+      {% else %}
+      <form method="POST" novalidate>
+        {{ form.hidden_tag() }}
+        {{ render_field(form.farm_id) }}
+        {{ render_field(form.crop_name, 'e.g. Paddy, Wheat, Potato') }}
+        <div class="row g-2">
+          <div class="col-6">{{ render_field(form.variety, 'e.g. Swarna') }}</div>
+          <div class="col-6">{{ render_field(form.season) }}</div>
+        </div>
+        <div class="row g-2">
+          <div class="col-6">{{ render_field(form.area_acres, '1.00') }}</div>
+          <div class="col-6">{{ render_field(form.expected_yield_kg, 'kg') }}</div>
+        </div>
+        <div class="row g-2">
+          <div class="col-6">{{ render_field(form.sowing_date, type='date') }}</div>
+          <div class="col-6">{{ render_field(form.expected_harvest_date, type='date') }}</div>
+        </div>
+        <div class="row g-2">
+          <div class="col-6">{{ render_field(form.growth_stage) }}</div>
+          <div class="col-6">{{ render_field(form.status) }}</div>
+        </div>
+        <button type="submit" class="btn-km-primary w-100">Save Crop Record</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="km-table-wrap">
+      <table class="km-table">
+        <thead><tr><th>Crop</th><th>Plot</th><th>Season / Area</th><th>Stage</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+          {% for c in crops %}
+          <tr>
+            <td><div class="fw-semibold" style="color:var(--km-ink);">{{ c.crop_name }}</div><div class="small km-muted">{{ c.variety or 'Common variety' }}</div></td>
+            <td>{{ c.farm.name }}</td>
+            <td>{{ c.season }}<div class="small km-muted km-mono">{{ "%.2f"|format(c.area_acres) }} ac</div></td>
+            <td>{{ c.growth_stage }}</td>
+            <td>
+              <span class="km-tag {{ 'km-tag-success' if c.status == 'growing' else ('km-tag-info' if c.status == 'harvested' else 'km-tag-neutral') }}">{{ c.status|title }}</span>
+            </td>
+            <td class="text-end">
+              <form method="POST" action="{{ url_for('farmer.delete_crop', crop_id=c.id) }}" data-confirm="Delete this crop record?">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn-km-danger btn-km-sm"><i class="bi bi-trash"></i></button>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6" class="text-center py-4 km-muted">No crop records yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

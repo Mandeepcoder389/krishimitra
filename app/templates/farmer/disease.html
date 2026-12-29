@@ -1,0 +1,152 @@
+{% extends 'layouts/base_farmer.html' %}
+{% block title %}Plant Health &amp; Disease Detection — {{ app_name }}{% endblock %}
+{% block breadcrumb %}Intelligence / Plant Health{% endblock %}
+{% block content %}
+<div class="km-page-head">
+  <div><h1>{{ t('dis_title') }}</h1><p>{{ t('dis_sub') }}</p></div>
+  <span class="km-tag {{ 'km-tag-success' if model_status.available else 'km-tag-warning' }}">
+    {{ t('dis_ready') if model_status.available else 'Temporarily Unavailable' }}
+  </span>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="km-panel">
+      <div class="km-panel-header"><h2 class="km-panel-title">{{ t('dis_upload_title') }}</h2></div>
+      <form method="POST" action="{{ url_for('disease.scan') }}" enctype="multipart/form-data" onsubmit="const b=this.querySelector('button[type=submit]');b.disabled=true;b.innerHTML='<span class=\'spinner-border spinner-border-sm me-2\'></span>Analyzing photo...';">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="mb-3">
+          <label class="km-label" for="leafImageInput">Crop Photo (PNG / JPG / WEBP, max 8 MB)</label>
+          <input type="file" id="leafImageInput" name="leaf_image" accept=".png,.jpg,.jpeg,.webp" class="form-control" required>
+          <img id="leafImagePreview" alt="Selected preview" class="d-none w-100 rounded mt-2" style="max-height:220px;object-fit:cover;border:1px solid var(--km-border);">
+        </div>
+        <div class="row g-2 mb-3">
+          <div class="col-6">
+            <label class="km-label">{{ t('sidebar_farms') }} ({{ t('common_optional') }})</label>
+            {% if farms %}
+              <select name="farm_id" class="form-select">
+                <option value="">— {{ t('common_none') }} —</option>
+                {% for f in farms %}<option value="{{ f.id }}">{{ f.name }}</option>{% endfor %}
+              </select>
+            {% else %}
+              <input type="text" name="farm_name_text" class="form-control" placeholder="e.g. East Plot">
+            {% endif %}
+          </div>
+          <div class="col-6">
+            <label class="km-label">{{ t('common_commodity') }} ({{ t('common_optional') }})</label>
+            {% if crops %}
+              <select name="crop_id" class="form-select">
+                <option value="">— {{ t('common_none') }} —</option>
+                {% for c in crops %}<option value="{{ c.id }}">{{ c.crop_name }}</option>{% endfor %}
+              </select>
+            {% else %}
+              <input type="text" name="crop_name_text" class="form-control" placeholder="e.g. Banana, Paddy">
+            {% endif %}
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="km-label">Plant Part</label>
+          <select name="plant_part" class="form-select">
+            <option>Leaf</option><option>Stem</option><option>Fruit / Pod</option><option>Root / Collar</option>
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="km-label">Field Observation Notes</label>
+          <textarea name="notes" rows="2" class="form-control" placeholder="e.g. Yellow halos on lower leaves after 2 days of rain"></textarea>
+        </div>
+        <button type="submit" class="btn-km-primary w-100"><i class="bi bi-search"></i> {{ t('dis_btn') }}</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="km-panel">
+      <div class="km-panel-header"><h2 class="km-panel-title">{{ t('dis_history_title') }}</h2></div>
+      {% for s, stats in scans %}
+      <div class="d-flex gap-3 py-3 border-bottom align-items-start" style="border-color:var(--km-border)!important;">
+        <img src="{{ url_for('disease.serve_upload', filename=s.image_filename) }}" alt="Uploaded crop image" class="km-scan-thumb">
+        <div class="flex-grow-1">
+          <div class="d-flex flex-wrap justify-content-between gap-2">
+            <div>
+              {% if s.status == 'completed' %}
+                <span class="km-tag {{ 'km-tag-success' if (s.severity or '').lower() == 'healthy' else 'km-tag-warning' }}">{{ s.severity or 'Analyzed' }}</span>
+                <strong class="ms-1" style="color:var(--km-ink);">{{ s.predicted_label }}</strong>
+                {% if s.confidence is not none %}<span class="km-mono small ms-1">({{ s.confidence }}%)</span>{% endif %}
+              {% else %}
+                <span class="km-tag km-tag-neutral">Saved — Photo Summary Only</span>
+              {% endif %}
+            </div>
+            <form method="POST" action="{{ url_for('disease.delete_scan', scan_id=s.id) }}" data-confirm="Delete this uploaded photo?">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn-km-danger btn-km-sm"><i class="bi bi-trash"></i></button>
+            </form>
+          </div>
+          {% if s.symptoms %}
+            <p class="small mt-2 mb-1"><strong>{{ t('dis_observations') }}:</strong> {{ s.symptoms }}</p>
+          {% endif %}
+          {% if stats and stats.medicines %}
+            <div class="mt-2 p-2 rounded" style="background:var(--km-surface-subtle);border:1px solid var(--km-border);">
+              <div class="small fw-semibold mb-2" style="color:var(--km-forest);"><i class="bi bi-capsule me-1"></i> {{ t('dis_meds_title') }}</div>
+              <div class="d-flex flex-column gap-2">
+                {% for med in stats.medicines %}
+                {% set mtype = (med.type or '').lower() %}
+                {% set mname = (med.name or '').lower() %}
+                {% if 'organic' in mtype or 'bio' in mtype or 'জৈব' in mtype or 'जैविक' in mtype or 'neem' in mname or 'trichoderma' in mname %}
+                  {% set med_img = url_for('static', filename='images/meds/med-organic.jpg') %}
+                  {% set med_tag = 'km-tag-success' %}
+                {% elif 'insect' in mtype or 'কীট' in mtype or 'कीट' in mtype or 'pest' in mtype %}
+                  {% set med_img = url_for('static', filename='images/meds/med-insecticide.jpg') %}
+                  {% set med_tag = 'km-tag-warning' %}
+                {% elif 'bacter' in mtype or 'ব্যাক' in mtype or 'जीवाणु' in mtype or 'powder' in mname or 'wp' in mname or 'm-45' in mname or 'copper' in mname %}
+                  {% set med_img = url_for('static', filename='images/meds/med-bactericide.jpg') %}
+                  {% set med_tag = 'km-tag-info' %}
+                {% elif 'fung' in mtype or 'ছত্রাক' in mtype or 'फफूंद' in mtype or 'कवक' in mtype %}
+                  {% set med_img = url_for('static', filename='images/meds/med-fungicide.jpg') %}
+                  {% set med_tag = 'km-tag-info' %}
+                {% else %}
+                  {% set med_img = url_for('static', filename='images/meds/med-fungicide.jpg') %}
+                  {% set med_tag = 'km-tag-neutral' %}
+                {% endif %}
+                <div class="km-med-card small">
+                  <img src="{{ med_img }}" alt="{{ med.name }}" class="km-med-thumb" loading="lazy">
+                  <div class="flex-grow-1" style="min-width:0;">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-1 mb-1">
+                      <strong style="color:var(--km-ink);">{{ med.name }}</strong>
+                      <span class="km-tag {{ med_tag }}">{{ med.type }}</span>
+                    </div>
+                    {% if med.active_ingredient %}<div class="km-muted">{{ med.active_ingredient }}</div>{% endif %}
+                    <div class="mt-1"><strong>Dosage:</strong> <span class="km-mono">{{ med.dosage }}</span> &middot; <strong>Timing:</strong> {{ med.timing }}</div>
+                  </div>
+                </div>
+                {% endfor %}
+              </div>
+              <div class="small km-muted mt-2" style="font-size:11.5px;">
+                <i class="bi bi-shield-exclamation me-1"></i> {{ t('dis_safety_note') }}
+              </div>
+            </div>
+          {% endif %}
+          {% if s.treatment_advice %}
+            <p class="small mt-2 mb-1"><strong>{{ t('dis_care_steps') }}:</strong> {{ s.treatment_advice }}</p>
+          {% endif %}
+          {% if s.prevention_advice %}
+            <p class="small mt-1 mb-1 km-muted"><strong>{{ t('dis_prevention') }}:</strong> {{ s.prevention_advice }}</p>
+          {% endif %}
+          {% if stats %}
+            <div class="d-flex flex-wrap gap-3 small km-muted mt-2">
+              <span>{{ stats.width }}×{{ stats.height }} px</span>
+              {% if stats.sharpness_label %}<span>Focus: {{ stats.sharpness_label }}</span>{% endif %}
+              {% if stats.green_pixel_pct is defined %}
+                <span class="km-mono">Green {{ stats.green_pixel_pct }}% &middot; Yellow {{ stats.yellow_pixel_pct }}% &middot; Brown {{ stats.brown_pixel_pct }}%</span>
+              {% endif %}
+            </div>
+          {% endif %}
+          <div class="small km-muted mt-1">{{ s.plant_part }} &middot; {{ s.created_at.strftime('%d %b %Y, %I:%M %p') }}</div>
+        </div>
+      </div>
+      {% else %}
+      <div class="py-5 text-center km-muted small">{{ t('dis_empty') }}</div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

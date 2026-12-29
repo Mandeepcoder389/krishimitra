@@ -1,0 +1,47 @@
+# KrishiMitra AI — Python Dependencies
+# Core Web Framework
+Flask>=3.1.0,<4.0.0
+Flask-SQLAlchemy>=3.1.1
+Flask-Migrate>=4.0.7
+Flask-Login>=0.6.3
+Flask-WTF>=1.2.1
+WTForms>=3.1.2
+email-validator>=2.2.0
+Flask-Mail>=0.10.0
+Flask-Limiter>=3.8.0
+
+# Database Driver (Laragon MySQL)
+PyMySQL>=1.1.1
+cryptography>=42.0.0
+
+# Configuration & Security
+python-dotenv>=1.0.1
+argon2-cffi>=23.1.0
+bcrypt>=4.1.2
+itsdangerous>=2.2.0
+
+# HTTP, Reports & Utilities
+requests>=2.32.0
+reportlab>=4.2.0
+
+# AI, ML & Computer Vision
+numpy>=1.26.0
+pandas>=2.2.0
+scikit-learn>=1.5.0
+joblib>=1.4.0
+Pillow>=10.3.0
+opencv-python>=4.9.0
+keras>=3.5.0
+# Optional heavy deep-learning / speech packages (install separately if training CNNs or running local Whisper):
+# tensorflow>=2.16.0
+# openai-whisper>=20231117
+# gTTS>=2.5.1
+
+# Voice, Speech & Generative AI Assistant
+SpeechRecognition>=3.10.4
+edge-tts>=6.1.12
+pyttsx3>=2.90
+google-genai>=1.0.0
+
+# Automated Testing
+pytest>=8.2.0

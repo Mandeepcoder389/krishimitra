@@ -1,0 +1,60 @@
+{% extends 'layouts/base_admin.html' %}
+{% block title %}Admin Overview — {{ app_name }}{% endblock %}
+{% block content %}
+<div class="km-page-head">
+  <div><h1>Platform Overview</h1><p>System health, user activity, ML model availability, and recent audit entries.</p></div>
+  <a href="{{ url_for('admin.ml_status') }}" class="btn-km-secondary btn-km-sm"><i class="bi bi-cpu"></i> AI &amp; API Diagnostics</a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl-3"><div class="km-kpi"><div class="km-kpi-top"><span>Users</span><i class="bi bi-people km-kpi-icon"></i></div><div class="km-kpi-value">{{ stats.total_users }}</div><div class="km-kpi-foot">{{ stats.active_users }} active</div></div></div>
+  <div class="col-6 col-xl-3"><div class="km-kpi"><div class="km-kpi-top"><span>Farms / Crops</span><i class="bi bi-map km-kpi-icon"></i></div><div class="km-kpi-value">{{ stats.total_farms }}</div><div class="km-kpi-foot">{{ stats.total_crops }} crop records</div></div></div>
+  <div class="col-6 col-xl-3"><div class="km-kpi"><div class="km-kpi-top"><span>AI Scans / Recs</span><i class="bi bi-camera km-kpi-icon"></i></div><div class="km-kpi-value">{{ stats.total_scans }}</div><div class="km-kpi-foot">{{ stats.total_recommendations }} crop advisories</div></div></div>
+  <div class="col-6 col-xl-3"><div class="km-kpi"><div class="km-kpi-top"><span>Open Inquiries</span><i class="bi bi-envelope km-kpi-icon"></i></div><div class="km-kpi-value">{{ stats.new_contacts }}</div><div class="km-kpi-foot">{{ stats.published_resources }} published guides</div></div></div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="km-panel h-100">
+      <div class="km-panel-header"><h2 class="km-panel-title">Recent Registrations</h2><a href="{{ url_for('admin.users') }}" class="small fw-semibold">Manage Users</a></div>
+      <div class="km-table-wrap">
+        <table class="km-table">
+          <thead><tr><th>Name</th><th>Role</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for u in recent_users %}
+            <tr>
+              <td><div class="fw-semibold" style="color:var(--km-ink);">{{ u.full_name }}</div><div class="small km-muted">{{ u.email }}</div></td>
+              <td><span class="km-tag km-tag-neutral">{{ u.role_name|title }}</span></td>
+              <td><span class="km-tag {{ 'km-tag-success' if u.is_active else 'km-tag-danger' }}">{{ 'Active' if u.is_active else 'Inactive' }}</span></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="3" class="text-center py-3 km-muted small">No users yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="km-panel h-100">
+      <div class="km-panel-header"><h2 class="km-panel-title">Recent Audit Events</h2><a href="{{ url_for('admin.audit_logs') }}" class="small fw-semibold">Full Log</a></div>
+      <div class="km-table-wrap">
+        <table class="km-table">
+          <thead><tr><th>Action</th><th>Details</th><th>Time</th></tr></thead>
+          <tbody>
+            {% for log in recent_logs %}
+            <tr>
+              <td class="km-mono small">{{ log.action }}</td>
+              <td class="small">{{ (log.details or '')[:60] }}</td>
+              <td class="small km-muted km-mono">{{ log.created_at.strftime('%d %b %H:%M') }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="3" class="text-center py-3 km-muted small">No audit logs recorded yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

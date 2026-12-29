@@ -1,0 +1,98 @@
+{% extends 'layouts/base_public.html' %}
+{% block title %}Features — {{ app_name }}{% endblock %}
+{% block content %}
+<section class="km-page-hero">
+  <div class="container">
+    <span class="km-eyebrow">{{ t('features_eyebrow') }}</span>
+    <h1 class="km-section-title mb-2">{{ t('features_hero_title') }}</h1>
+    <p class="km-muted mb-0" style="max-width:660px;">{{ t('features_hero_sub') }}</p>
+  </div>
+</section>
+
+<section class="km-section">
+  <div class="container">
+    {% set modules = [
+      ('bi-camera', 'Plant Health Desk', 'Upload leaf photos privately, record field observations, and review colour balance and clarity history by plot.'),
+      ('bi-compass', 'Seasonal Crop Advisory', 'Match soil nutrient values, pH, humidity, and rainfall to suitable seasonal crop choices with quick plot autofill.'),
+      ('bi-cloud-sun', 'Weather Desk', 'Check current conditions, 5-day outlooks, humidity, wind speed, and rainfall-aware irrigation reminders.'),
+      ('bi-graph-up', 'Mandi Market Tracker', 'Filter agricultural markets by state and commodity, and compare minimum, modal, and maximum price spreads.'),
+      ('bi-droplet', 'Smart Irrigation Log', 'Record watering duration, estimated volume, irrigation method, and soil moisture checks over time.'),
+      ('bi-mic', 'Multilingual Voice Assistant', 'Ask farming questions using text or voice in English, Bengali, or Hindi and listen to spoken replies.'),
+      ('bi-map', 'Farm & Crop Management', 'Track acreage, soil type, water sources, sowing windows, growth stages, and expected yields per plot.'),
+      ('bi-calendar3', 'Farming Calendar & Tasks', 'Schedule field work, scouting days, and fertilizer splits with quick task completion tracking.'),
+      ('bi-wallet2', 'Expenses, Harvests & Reports', 'Log every cost category, track harvest revenues automatically, and export printable PDF and CSV summaries.')
+    ] %}
+    <div class="km-editorial-grid">
+      {% for icon, title, desc in modules %}
+      <div class="km-editorial-cell">
+        <div class="km-cell-icon"><i class="bi {{ icon }}"></i></div>
+        <h3 class="fs-5 mb-2">{{ title }}</h3>
+        <p class="small km-muted mb-0">{{ desc }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="km-section km-section-alt km-reveal">
+  <div class="container">
+    <div class="row g-5 align-items-center">
+      <div class="col-lg-6">
+        <div class="km-feature-photo"><img src="{{ url_for('static', filename='images/disease-leaf.jpg') }}" alt="Leaf inspection in morning sunlight"></div>
+      </div>
+      <div class="col-lg-6">
+        <span class="km-eyebrow">Field-Ready Design</span>
+        <h2 class="km-section-title mb-3">Made for effortless daily tracking from sowing to sale.</h2>
+        <p class="km-muted">Everything connects seamlessly: register a plot once and its soil details, crops, tasks, irrigation sessions, expenses, and harvest revenues stay linked automatically.</p>
+        <ul class="km-feature-list">
+          <li><strong>Light &amp; Dark Comfort:</strong> Switch themes anytime for indoor planning or early-morning reading.</li>
+          <li><strong>OTP-Verified Security:</strong> Email verification on sign-up protects every grower's account.</li>
+          <li><strong>Printable Season Summaries:</strong> Download clean reports ready to share with cooperatives or banks.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="km-section km-reveal">
+  <div class="container">
+    <div class="mb-4">
+      <h2 class="km-section-title mb-2">{{ t('features_access_title') }}</h2>
+    </div>
+    <div class="km-table-wrap">
+      <table class="km-table">
+        <thead><tr><th>Capability</th><th class="text-center">Public Visitor</th><th class="text-center">Farmer</th><th class="text-center">Administrator</th></tr></thead>
+        <tbody>
+          {% for cap, pub, frm, adm in [
+            ('Browse website, field guides & contact form', True, True, True),
+            ('Private farms, crops, calendar & task manager', False, True, True),
+            ('Expense ledger, harvests, PDF & CSV exports', False, True, True),
+            ('Plant health vault, crop advisory & voice assistant', False, True, True),
+            ('Manage user accounts, status & permissions', False, False, True),
+            ('Publish multilingual guides & respond to inquiries', False, False, True),
+            ('Platform settings & activity oversight', False, False, True)
+          ] %}
+          <tr>
+            <td class="fw-semibold" style="color:var(--km-ink);">{{ cap }}</td>
+            <td class="text-center">{% if pub %}<i class="bi bi-check-circle-fill text-success"></i>{% else %}<span class="km-muted">—</span>{% endif %}</td>
+            <td class="text-center">{% if frm %}<i class="bi bi-check-circle-fill text-success"></i>{% else %}<span class="km-muted">—</span>{% endif %}</td>
+            <td class="text-center">{% if adm %}<i class="bi bi-check-circle-fill text-success"></i>{% else %}<span class="km-muted">—</span>{% endif %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="km-section km-section-alt text-center">
+  <div class="container" style="max-width:600px;">
+    <h2 class="km-section-title mb-3">{{ t('cta_title') }}</h2>
+    <p class="km-muted mb-4">{{ t('cta_sub') }}</p>
+    <div class="d-flex flex-wrap justify-content-center gap-3">
+      <a href="{{ url_for('auth.register') }}" class="btn-km-primary">{{ t('cta_btn_primary') }}</a>
+      <a href="{{ url_for('auth.login') }}" class="btn-km-secondary">{{ t('nav_login') }}</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

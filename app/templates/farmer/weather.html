@@ -1,0 +1,79 @@
+{% extends 'layouts/base_farmer.html' %}
+{% block title %}Weather Dashboard — {{ app_name }}{% endblock %}
+{% block breadcrumb %}Intelligence / Weather Desk{% endblock %}
+{% block content %}
+<div class="km-page-head">
+  <div><h1>{{ t('wth_title') }}</h1><p>{{ t('wth_sub') }}</p></div>
+  <form method="GET" class="d-flex gap-2">
+    <input type="text" name="location" value="{{ location_query }}" class="form-control form-control-sm" placeholder="e.g. Kolkata, IN" style="min-width:220px;">
+    <button type="submit" class="btn-km-primary btn-km-sm">{{ t('wth_check') }}</button>
+  </form>
+</div>
+
+{% if current_res.status == 'ok' %}
+  {% set w = current_res.data %}
+  <div class="km-weather-strip mb-4">
+    <div class="row align-items-center g-4">
+      <div class="col-md-5">
+        <div class="small text-uppercase" style="letter-spacing:0.12em;color:#e9c27d;">{{ w.city }}{% if w.country %}, {{ w.country }}{% endif %}</div>
+        <div class="km-weather-temp mt-1">{{ w.temperature_c }}°C</div>
+        <div class="small mt-1">{{ w.condition_desc }} &middot; Feels like {{ w.feels_like_c }}°C</div>
+      </div>
+      <div class="col-md-7">
+        <div class="row g-3 small">
+          <div class="col-6 col-sm-3"><div style="opacity:0.7;">Humidity</div><div class="fs-5 km-mono">{{ w.humidity }}%</div></div>
+          <div class="col-6 col-sm-3"><div style="opacity:0.7;">Wind</div><div class="fs-5 km-mono">{{ w.wind_speed }} km/h</div></div>
+          <div class="col-6 col-sm-3"><div style="opacity:0.7;">Rainfall</div><div class="fs-5 km-mono">{{ w.rainfall_mm }} mm</div></div>
+          <div class="col-6 col-sm-3"><div style="opacity:0.7;">Pressure</div><div class="fs-5 km-mono">{{ w.pressure }} hPa</div></div>
+        </div>
+        <div class="mt-3 p-2 rounded small" style="background:rgba(255,255,255,0.09);">
+          <strong>Irrigation Advisory ({{ w.irrigation_hint.action }}):</strong> {{ w.irrigation_hint.reason }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% if forecast_res.days %}
+  <div class="row g-3 mb-4">
+    {% for d in forecast_res.days %}
+    <div class="col-6 col-md">
+      <div class="km-panel text-center h-100">
+        <div class="small fw-semibold mb-1" style="color:var(--km-ink);">{{ d.label }}</div>
+        <div class="km-serif fs-4">{{ d.temp_max }}° / {{ d.temp_min }}°</div>
+        <div class="small km-muted mt-1">{{ d.condition }}</div>
+        <div class="small km-mono mt-2"><i class="bi bi-droplet"></i> {{ d.humidity }}% &middot; {{ d.rainfall_mm }}mm</div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+{% else %}
+  <div class="km-setup-box mb-4">
+    <strong><i class="bi bi-cloud-slash me-1"></i> {{ current_res.message }}</strong>
+    {% if current_res.setup_instructions %}<p class="small mb-0 mt-1">{{ current_res.setup_instructions }}</p>{% endif %}
+  </div>
+{% endif %}
+
+<div class="km-panel">
+  <div class="km-panel-header"><h2 class="km-panel-title">{{ t('wth_archive_title') }}</h2></div>
+  <div class="km-table-wrap">
+    <table class="km-table">
+      <thead><tr><th>Location</th><th>Temp</th><th>Humidity</th><th>Rainfall</th><th>Condition</th><th>Fetched</th></tr></thead>
+      <tbody>
+        {% for s in recent_snapshots %}
+        <tr>
+          <td>{{ s.city or s.location_query }}</td>
+          <td class="km-mono">{{ s.temperature_c }}°C</td>
+          <td class="km-mono">{{ s.humidity }}%</td>
+          <td class="km-mono">{{ s.rainfall_mm }} mm</td>
+          <td>{{ s.condition_desc }}</td>
+          <td class="small km-muted">{{ s.fetched_at.strftime('%d %b, %H:%M') }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="text-center py-4 km-muted small">No weather snapshots stored yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
